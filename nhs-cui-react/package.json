@@ -1,6 +1,6 @@
 {
   "name": "@clinical-cui/react",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "React + TypeScript clinical UI controls based on the NHS CUI design guidance",
   "main": "dist/esm/index.js",
   "scripts": {

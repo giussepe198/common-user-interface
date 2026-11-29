@@ -35,6 +35,8 @@ Further optional props, all [suggested]:
 
 ## Regional behaviour
 
+Scotland (`ClinicalLocaleProvider` `nation="SCT"`) is GB with "CHI No." from the patient's `chi` in place of "NHS No." (G14 1.4).
+
 | | GB | AU | NZ |
 |---|---|---|---|
 | Identifier | NHS No. 999 000 0018 | IHI in 4-4-4-4 groups then URN; each held one shown; "IHI Unknown" when neither (G10 1.6) | NHI, 7 characters upper case, never grouped (G11 1.3) |

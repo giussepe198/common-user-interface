@@ -30,6 +30,11 @@ describe('mobileIdentifierItems', () => {
     expect(mobileIdentifierItems([{ type: 'nhs', value: '9990000018' }], 'GB')[0]).toMatchObject({ label: 'NHS No.', value: '999 000 0018', qualifiers: [] });
     expect(mobileIdentifierItems([], 'GB')[0]).toMatchObject({ label: 'NHS No.', value: 'Not Known', unknown: true });
   });
+  it('Scotland: CHI No. is primary, invalid numbers are flagged (G14 1.4)', () => {
+    expect(mobileIdentifierItems([{ type: 'chi', value: '0101011113' }], 'GB', { nation: 'SCT' })).toEqual([expect.objectContaining({ label: 'CHI No.', value: '0101011113', qualifiers: [] })]);
+    expect(mobileIdentifierItems([], 'GB', { nation: 'SCT' })[0]).toMatchObject({ label: 'CHI No.', unknown: true });
+    expect(mobileIdentifierItems([{ type: 'chi', value: '607230002' }], 'GB', { nation: 'SCT' })[0].qualifiers).toEqual(['check number']);
+  });
   it('AU: IHI first with status qualifier, then URN; primaryOnly keeps the first held', () => {
     const ids = [
       { type: 'mrn' as const, value: '0412345' },

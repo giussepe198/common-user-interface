@@ -1,5 +1,5 @@
 import React from 'react';
-import { Icon, cx } from '../../core';
+import { Icon, cx, useClinicalLocale } from '../../core';
 import type { ClinicalRegion } from '../../core';
 import type { DateLike } from '../../core';
 import {
@@ -110,7 +110,8 @@ export function MobileIdentityLines({
   allIdentifiers?: boolean;
 }) {
   const Name = nameElement;
-  const ids = mobileIdentifierItems(patient.identifiers, region, { primaryOnly: !allIdentifiers });
+  const { nation } = useClinicalLocale(region);
+  const ids = mobileIdentifierItems(patient.identifiers, region, { primaryOnly: !allIdentifiers, nation });
   const similar = similarNames ?? patient.similarNames ?? [];
   return (
     <div className="cui-mobile-identity">

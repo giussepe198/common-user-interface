@@ -127,6 +127,35 @@ describe('PatientBanner (AU)', () => {
   });
 });
 
+describe('PatientBanner (Scotland, G14 1.4)', () => {
+  const name = { familyName: 'Macleod', givenName: 'Eilidh' };
+  it('CHI No. takes the place of NHS No., shown Not Known when missing', () => {
+    const { container, rerender } = render(
+      <ClinicalLocaleProvider region="GB" nation="SCT">
+        <PatientBanner now={now} name={name} identifiers={[{ type: 'chi', value: '0101011113' }]} />
+      </ClinicalLocaleProvider>,
+    );
+    expect(txt(zone1(container))).toContain('CHI No. 0101011113');
+    expect(txt(zone1(container))).not.toContain('NHS No.');
+    rerender(
+      <ClinicalLocaleProvider region="GB" nation="SCT">
+        <PatientBanner now={now} name={name} />
+      </ClinicalLocaleProvider>,
+    );
+    expect(txt(zone1(container))).toContain('CHI No. Not Known');
+  });
+  it('nation is ignored outside GB, and GB without a nation is unchanged', () => {
+    const { container, rerender } = render(
+      <ClinicalLocaleProvider region="NZ" nation="SCT">
+        <PatientBanner now={now} name={name} />
+      </ClinicalLocaleProvider>,
+    );
+    expect(txt(zone1(container))).toContain('NHI Not Known');
+    rerender(<PatientBanner now={now} name={name} />);
+    expect(txt(zone1(container))).toContain('NHS No. Not Known');
+  });
+});
+
 describe('PatientBanner (NZ)', () => {
   it('NHI label, family name as recorded with macrons, te reo gender label (G11 12.6)', () => {
     const { container } = render(

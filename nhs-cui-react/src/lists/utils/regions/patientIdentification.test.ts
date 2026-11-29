@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { listFormatIdentifier, listNamesDifferOnlyByDiacritics, listRegionalPatientName } from './patientIdentification';
+import { listFormatIdentifier, listIdentifierOrder, listNamesDifferOnlyByDiacritics, listRegionalPatientName } from './patientIdentification';
 
 describe('listRegionalPatientName', () => {
   it('GB is unchanged (PAL-0520, Table 7)', () => {
@@ -23,6 +23,13 @@ describe('identifiers and similar names', () => {
     expect(listFormatIdentifier('ihi', '8003601234567894')).toBe('8003 6012 3456 7894');
     expect(listFormatIdentifier('nhi', 'zac 5361')).toBe('ZAC5361');
     expect(listFormatIdentifier('mrn', '')).toBe('');
+    expect(listFormatIdentifier('chi', '0101011113')).toBe('0101011113');
+    expect(listFormatIdentifier('chi', '607230002')).toBe('607230002');
+  });
+  it('Scotland puts the CHI number first; nation is ignored outside GB (G14 1.4)', () => {
+    expect(listIdentifierOrder('GB')).toEqual(['nhs']);
+    expect(listIdentifierOrder('GB', 'SCT')).toEqual(['chi']);
+    expect(listIdentifierOrder('NZ', 'SCT')).toEqual(['nhi']);
   });
   it('treats names differing only by macrons as similar', () => {
     expect(listNamesDifferOnlyByDiacritics({ familyName: 'Te Huia', givenName: 'Kāhu' }, { familyName: 'te huia', givenName: 'Kahu' })).toBe(true);

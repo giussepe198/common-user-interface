@@ -45,9 +45,13 @@ import { ClinicalLocaleProvider } from '@clinical-cui/react';
 <ClinicalLocaleProvider region="AU" timeZone="Australia/Brisbane">
   <MedicationLine ... />                               {/* ACSQHC on-screen order, mixed-case lettering */}
 </ClinicalLocaleProvider>
+
+<ClinicalLocaleProvider region="GB" nation="SCT">     {/* NHS Scotland: GB rules with the CHI number */}
+  <PatientBanner identifiers={[{ type: 'chi', value: '0101011113' }]} ... />
+</ClinicalLocaleProvider>
 ```
 
-Any region-aware control also takes a `region` prop. What changes per region: identifiers and their validation (NHS number; IHI, Medicare, DVA, HPI; NHI, HPI), name casing and macrons, sex and gender value sets, Indigenous status (AU), ethnicity, Māori descent and iwi (NZ), address and telephone formats, allergy wording, medication line order and lettering lists, dangerous abbreviation lists, drug chart administration codes (NIMC, HQSC NMC), time zones and daylight saving, SNOMED CT edition and language reference sets, early warning presets (NEWS2, ADDS placeholders, NZEWS).
+Any region-aware control also takes a `region` prop. What changes per region: identifiers and their validation (NHS number, CHI number in Scotland; IHI, Medicare, DVA, HPI; NHI, HPI), name casing and macrons, sex and gender value sets, Indigenous status (AU), ethnicity, Māori descent and iwi (NZ), address and telephone formats, allergy wording, medication line order and lettering lists, dangerous abbreviation lists, drug chart administration codes (NIMC, HQSC NMC), time zones and daylight saving, SNOMED CT edition and language reference sets, early warning presets (NEWS2, ADDS placeholders, NZEWS).
 
 ## See it in use
 

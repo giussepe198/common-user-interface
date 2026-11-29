@@ -62,6 +62,8 @@ export interface HandoverPatient {
   gender?: string | null;
   dateOfBirth?: DateLike | null;
   nhsNumber?: string | null;
+  /** Scotland CHI number (G14 1.1). */
+  chi?: string | null;
   /** AU Individual Healthcare Identifier (G10 1.1). */
   ihi?: string | null;
   /** AU hospital record number, labelled URN (G10 1.5). */
@@ -151,7 +153,7 @@ export function HandoverTaskList({
   onStatusChange, onRemoveTask, onReadBackConfirm, onRecordHandover, onOpenPatient, title = 'Handover tasks', className,
   region: regionProp, similarNames, renderPatient, renderPatientDetail, nouns = { one: 'patient', other: 'patients' }, showHandoverState = true,
 }: HandoverTaskListProps) {
-  const { region, displayTimeZone: timeZone } = useClinicalLocale(regionProp);
+  const { region, nation, displayTimeZone: timeZone } = useClinicalLocale(regionProp);
   const nameOf = (p: HandoverPatient) => listRegionalPatientName(p, region);
   const id = useId('cui-htl');
   const [hide, setHide] = useControllableState(hideCompleted, defaultHideCompleted, onHideCompletedChange);
@@ -273,7 +275,7 @@ export function HandoverTaskList({
             ...(match
               ? [
                   `Another ${nouns.one} on this list ${match.kind === 'identical' ? 'is called' : 'has a name like'} ${nameOf(p)}: confirm ${
-                    match.differentiator === 'dateOfBirth' ? 'date of birth' : match.differentiator === 'nhsNumber' ? (region === 'GB' ? 'NHS number' : LIST_IDENTIFIER_LABELS[listPatientIdentifiers(p, region)[0].type]) : 'given name'
+                    match.differentiator === 'dateOfBirth' ? 'date of birth' : match.differentiator === 'nhsNumber' ? (region === 'GB' && !nation ? 'NHS number' : LIST_IDENTIFIER_LABELS[listPatientIdentifiers(p, region, null, nation)[0].type]) : 'given name'
                   }`,
                 ]
               : []),
@@ -301,7 +303,7 @@ export function HandoverTaskList({
                     <div className="cui-handover__idline">
                       {p.location ? <span className="cui-handover__location">{p.location}</span> : null}
                       <span><span className="cui-handover__label">Born</span> <span className="cui-tabular">{p.dateOfBirth ? formatShortDate(p.dateOfBirth) : 'Unknown'}</span></span>
-                      {listPatientIdentifiers(p, region).map(i => (
+                      {listPatientIdentifiers(p, region, null, nation).map(i => (
                         <span key={i.type}><span className="cui-handover__label">{LIST_IDENTIFIER_LABELS[i.type]}</span> <span className="cui-tabular">{i.text || 'Unknown'}</span></span>
                       ))}
                     </div>

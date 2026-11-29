@@ -7,8 +7,16 @@ import React, { createContext, useContext, useMemo } from 'react';
  */
 export type ClinicalRegion = 'GB' | 'AU' | 'NZ';
 
+/**
+ * Nation within GB whose health service differs from the NHS CUI default. Only Scotland so far: the CHI number is the
+ * patient identifier (docs/guidance-notes/G14-scotland.md); everything else follows GB. Ignored outside GB.
+ */
+export type ClinicalNation = 'SCT';
+
 export interface ClinicalLocale {
   region: ClinicalRegion;
+  /** GB only: 'SCT' for NHS Scotland (CHI number). Undefined is the NHS CUI default (NHS Number). */
+  nation?: ClinicalNation;
   /** IANA time zone used for "now", daylight-saving notices and scheduling. */
   timeZone: string;
   /**
@@ -38,6 +46,8 @@ const LocaleContext = createContext<ClinicalLocale>(makeClinicalLocale('GB'));
 
 export interface ClinicalLocaleProviderProps {
   region: ClinicalRegion;
+  /** GB only: 'SCT' switches patient identification to the CHI number (G14). Ignored for AU and NZ. */
+  nation?: ClinicalNation;
   /**
    * Defaults per region: Europe/London, Australia/Sydney, Pacific/Auckland. Use e.g. Australia/Brisbane, Australia/Perth,
    * Pacific/Chatham as needed. A zone given here is also the zone every control shows and takes times in, whatever
@@ -49,10 +59,15 @@ export interface ClinicalLocaleProviderProps {
 }
 
 /** Sets the jurisdiction for every control below it. Controls also accept a `region` prop that overrides this. */
-export function ClinicalLocaleProvider({ region, timeZone, teReoLabels, children }: ClinicalLocaleProviderProps) {
+export function ClinicalLocaleProvider({ region, nation, timeZone, teReoLabels, children }: ClinicalLocaleProviderProps) {
   const value = useMemo(
-    () => makeClinicalLocale(region, { ...(timeZone ? { timeZone, displayTimeZone: timeZone } : {}), ...(teReoLabels != null ? { teReoLabels } : {}) }),
-    [region, timeZone, teReoLabels],
+    () =>
+      makeClinicalLocale(region, {
+        ...(nation && region === 'GB' ? { nation } : {}),
+        ...(timeZone ? { timeZone, displayTimeZone: timeZone } : {}),
+        ...(teReoLabels != null ? { teReoLabels } : {}),
+      }),
+    [region, nation, timeZone, teReoLabels],
   );
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
 }

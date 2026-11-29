@@ -2,10 +2,10 @@
  * Patient and provider identifier data per region (G1 NUM, G10 section 1, G11 section 1).
  * Pure data, no React.
  */
-import type { ClinicalRegion } from '../../../core/locale';
+import type { ClinicalNation, ClinicalRegion } from '../../../core/locale';
 
 /** Patient identifier kinds the library can display and enter. */
-export type PatientIdentifierType = 'nhs' | 'ihi' | 'mrn' | 'medicare' | 'dva' | 'nhi';
+export type PatientIdentifierType = 'nhs' | 'chi' | 'ihi' | 'mrn' | 'medicare' | 'dva' | 'nhi';
 
 /**
  * Banner labels per identifier (PAB-0036; G10 1.5, 1.6; G11 1.3).
@@ -15,6 +15,7 @@ export type PatientIdentifierType = 'nhs' | 'ihi' | 'mrn' | 'medicare' | 'dva' |
  */
 export const PATIENT_IDENTIFIER_LABELS: Record<PatientIdentifierType, string> = {
   nhs: 'NHS No.',
+  chi: 'CHI No.', // [suggested] by analogy with "NHS No."; PHS writes "CHI Number" and sets no screen label (G14 1.3)
   ihi: 'IHI',
   mrn: 'URN',
   medicare: 'Medicare',
@@ -25,6 +26,7 @@ export const PATIENT_IDENTIFIER_LABELS: Record<PatientIdentifierType, string> = 
 /** Form labels per identifier (NHS input default; G11 1.3 "NHI number" in forms). */
 export const PATIENT_IDENTIFIER_FORM_LABELS: Record<PatientIdentifierType, string> = {
   nhs: 'NHS Number',
+  chi: 'CHI number',
   ihi: 'IHI',
   mrn: 'URN',
   medicare: 'Medicare card number',
@@ -35,6 +37,7 @@ export const PATIENT_IDENTIFIER_FORM_LABELS: Record<PatientIdentifierType, strin
 /** Definitions for identifier labels, shown as tooltips (PAB-0047). */
 export const PATIENT_IDENTIFIER_DEFINITIONS: Record<PatientIdentifierType, string> = {
   nhs: 'A ten-digit number used to identify a person uniquely within the NHS in England and Wales',
+  chi: 'Community Health Index number: a ten-digit number used to identify a person uniquely within NHS Scotland',
   ihi: 'Individual Healthcare Identifier: a 16-digit number that identifies a person uniquely in Australian healthcare',
   mrn: "The hospital's own record number for the patient (unit record number)",
   medicare: 'Medicare card number with the Individual Reference Number for this person on the card',
@@ -66,6 +69,32 @@ export const REGION_IDENTIFIER_TYPES: Record<ClinicalRegion, ReadonlyArray<Patie
   AU: ['ihi', 'mrn', 'medicare', 'dva'],
   NZ: ['nhi'],
 };
+
+/**
+ * Scotland (GB with nation 'SCT'): the CHI number takes the place of the NHS Number (G14 1.4). An NHS Number is not shown
+ * by default: for people born in Scotland it is a civil registration number, not a 3-3-4 Modulus 11 number, so the NHS
+ * display would flag it. A host with cross-border patients adds it with `identifierTypes={['chi', 'nhs']}`.
+ */
+export const SCOTLAND_IDENTIFIER_TYPES: ReadonlyArray<PatientIdentifierType> = ['chi'];
+
+const isScotland = (region: ClinicalRegion, nation?: ClinicalNation) => region === 'GB' && nation === 'SCT';
+
+/** `BANNER_IDENTIFIER_TYPES` for the region, or Scotland's when the GB nation is 'SCT'. */
+export function bannerIdentifierTypes(region: ClinicalRegion = 'GB', nation?: ClinicalNation): ReadonlyArray<PatientIdentifierType> {
+  return isScotland(region, nation) ? SCOTLAND_IDENTIFIER_TYPES : BANNER_IDENTIFIER_TYPES[region];
+}
+
+/** `PRIMARY_IDENTIFIER_ORDER` for the region, or Scotland's when the GB nation is 'SCT'. */
+export function primaryIdentifierOrder(region: ClinicalRegion = 'GB', nation?: ClinicalNation): ReadonlyArray<PatientIdentifierType> {
+  return isScotland(region, nation) ? SCOTLAND_IDENTIFIER_TYPES : PRIMARY_IDENTIFIER_ORDER[region];
+}
+
+/**
+ * CHI number display grouping: ten unbroken digits. [UNCERTAIN] no source sets a grouping; the PHS data dictionary gives
+ * only "10 characters" (G14 1.3), so it is configurable data.
+ * Source: https://publichealthscotland.scot/resources-and-tools/health-intelligence-and-data-management/national-data-catalogue/data-dictionary/search-the-data-dictionary/chi-number/
+ */
+export const CHI_NUMBER_GROUPING: ReadonlyArray<number> = [10];
 
 /**
  * IHI number status and record status (AU-ID-01).

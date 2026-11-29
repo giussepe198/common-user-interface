@@ -261,6 +261,7 @@ export interface MhRoundTaskSource {
 function identifiersOf(p: PatientListPatient): PatientIdentifier[] {
   const out: PatientIdentifier[] = [];
   if (p.nhsNumber) out.push({ type: 'nhs', value: p.nhsNumber });
+  if (p.chi) out.push({ type: 'chi', value: p.chi });
   if (p.ihi) out.push({ type: 'ihi', value: p.ihi });
   if (p.mrn) out.push({ type: 'mrn', value: p.mrn });
   if (p.nhi) out.push({ type: 'nhi', value: p.nhi });

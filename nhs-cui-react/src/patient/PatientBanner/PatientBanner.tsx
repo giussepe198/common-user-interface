@@ -14,7 +14,7 @@ import {
 import type { AddressValue, CurrentGenderValue } from '../utils/patient';
 import { ALLERGY_STATUS_TEXT, BANNER_GENDER_DEFINITIONS, PATIENT_NAME_RULES, UNIDENTIFIED_PATIENT_TEXT } from '../utils/regions/banner';
 import type { AllergyStatusText, RegionalAllergyStatus } from '../utils/regions/banner';
-import { BANNER_IDENTIFIER_TYPES, PRIMARY_IDENTIFIER_ORDER } from '../utils/regions/identifiers';
+import { bannerIdentifierTypes, primaryIdentifierOrder } from '../utils/regions/identifiers';
 import type { PatientIdentifierType } from '../utils/regions/identifiers';
 import { LabelledValue } from '../LabelledValue/LabelledValue';
 import { PatientNameDisplay } from '../PatientNameDisplay/PatientNameDisplay';
@@ -201,7 +201,7 @@ export interface PatientBannerProps {
    * identifier (GB NHS No., AU IHI then URN, NZ NHI) is always shown, as "Not Known" if absent (G10 1.6, AU-PI-01, G11 12.6).
    */
   identifiers?: ReadonlyArray<PatientIdentifier>;
-  /** Identifier types shown in Zone 1, in order. Default: GB nhs; AU ihi, mrn, medicare, dva; NZ nhi. */
+  /** Identifier types shown in Zone 1, in order. Default: GB nhs (Scotland chi, G14 1.4); AU ihi, mrn, medicare, dva; NZ nhi. */
   identifierTypes?: ReadonlyArray<PatientIdentifierType>;
   /**
    * Show the region's primary identifier as "Not Known" when none is held (G10 1.6, AU-PI-01, G11 12.6). Default true. A
@@ -334,7 +334,7 @@ export function PatientBanner({
   sticky = true,
   className,
 }: PatientBannerProps) {
-  const { region } = useClinicalLocale(regionProp);
+  const { region, nation } = useClinicalLocale(regionProp);
   const rules = PATIENT_NAME_RULES[region];
   const id = useId('cui-patient-banner');
   const zone2Id = `${id}-zone2`;
@@ -383,9 +383,9 @@ export function PatientBanner({
   // Zone 1 identifiers (PAB-0036; G10 1.6; G11 12.6).
   const held: PatientIdentifier[] = [...(identifiers ?? [])];
   if (nhsNumber != null && nhsNumber !== '' && !held.some((x) => x.type === 'nhs')) held.unshift({ type: 'nhs', value: nhsNumber });
-  const types = identifierTypes ?? BANNER_IDENTIFIER_TYPES[region];
+  const types = identifierTypes ?? bannerIdentifierTypes(region, nation);
   const shownIds: PatientIdentifier[] = types.flatMap((t) => held.filter((x) => x.type === t && (x.value ?? '').trim()));
-  const primary = PRIMARY_IDENTIFIER_ORDER[region];
+  const primary = primaryIdentifierOrder(region, nation);
   if (requirePrimaryIdentifier && !shownIds.some((x) => primary.includes(x.type))) shownIds.unshift({ type: primary[0], value: '' });
   // The My Health Record line widens the name block, so allow at most three columns then [suggested].
   const idColumns = region === 'GB' ? 3 : Math.min(2 + shownIds.length, myHealthRecord ? 3 : 4);

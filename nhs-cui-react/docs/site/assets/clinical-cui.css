@@ -26031,6 +26031,39 @@ textarea.cui-inf__control {
 .cui-mh-banner__symbol {
   display: inline-flex;
 }
+.cui-mh-banner--compact .cui-mobile-header {
+  gap: 2px;
+  padding-top: max(var(--space-1), env(safe-area-inset-top, 0px));
+  padding-bottom: var(--space-1);
+}
+.cui-mh-banner--compact .cui-mobile-header__who {
+  gap: 2px;
+}
+.cui-mh-banner--compact .cui-mobile-header__name {
+  font-size: 17px;
+  line-height: 22px;
+}
+.cui-mh-banner--compact .cui-mobile-header__name-extension {
+  font-size: var(--font-size-detail);
+  line-height: var(--line-height-detail);
+}
+.cui-mh-banner--compact .cui-mobile-header__facts {
+  column-gap: 10px;
+  row-gap: 0;
+  font-size: var(--font-size-detail);
+  line-height: var(--line-height-detail);
+}
+.cui-mh-banner--compact .cui-mobile-header__row {
+  gap: var(--space-1);
+  font-size: var(--font-size-detail);
+  line-height: var(--line-height-detail);
+}
+.cui-mh-banner--compact .cui-mobile-header__allergy {
+  padding: 0 6px;
+}
+.cui-mh-banner--compact .cui-mh-banner__phone-similar {
+  padding-bottom: var(--space-1);
+}
 
 /* src/mental-health/MhPersonRow/MhPersonRow.css */
 .cui-mh-person-row {

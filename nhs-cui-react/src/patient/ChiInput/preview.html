@@ -1,0 +1,16 @@
+<!-- @dsCard group="Patient identification" width=1000 height=300 subtitle="CHI number input (Scotland): 10 digits, DDMMYY date, Modulus 11 or 10 check" -->
+<div id="root" class="cui-root"></div>
+<script>
+const h = React.createElement;
+const { ChiInput } = window.ClinicalCUI;
+ReactDOM.createRoot(document.getElementById('root')).render(
+  h('div', { style: { display: 'flex', gap: 32, flexWrap: 'wrap', alignItems: 'flex-start', padding: 16, background: 'var(--surface)' } },
+    h(ChiInput, {}),
+    h(ChiInput, { defaultValue: '0101201234', hint: 'Modulus 10 check digit (from August 2026)' }),
+    h(ChiInput, { id: 'preview-chi-short', defaultValue: '607230002' }),
+    h(ChiInput, { id: 'preview-chi-date', defaultValue: '0113011113' }),
+    h(ChiInput, { required: true, error: 'No CHI record was found for this number' })
+  )
+);
+setTimeout(() => { for (const id of ['preview-chi-short', 'preview-chi-date']) { const el = document.getElementById(id); if (el) { el.focus(); el.blur(); } } }, 30);
+</script>

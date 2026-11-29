@@ -150,11 +150,11 @@ function ProtectedReveal({
  */
 export function PatientDetailsSheet(props: PatientDetailsSheetProps) {
   const { open, onClose, patient, now, dateFormat, onRevealProtected, title = 'Patient details', portal, container, closeOnBrowserBack, initialFocusRef, autoFocus, className } = props;
-  const { region } = useClinicalLocale(props.region);
+  const { region, nation } = useClinicalLocale(props.region);
   const uid = useId('cui-pd');
   const [revealedState, setRevealed] = React.useState<{ address?: boolean; contact?: boolean }>({});
   const revealed = props.revealed ?? revealedState;
-  const ids = mobileIdentifierItems(patient.identifiers, region);
+  const ids = mobileIdentifierItems(patient.identifiers, region, { nation });
   const allergy = mobileAllergySummary(patient.allergies, region);
   const items = patient.allergies?.items ?? [];
   const labels = PATIENT_NAME_LABELS_BY_REGION[region];

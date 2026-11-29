@@ -330,9 +330,9 @@ export function PatientList<T>(props: PatientListProps<T>) {
       ? [
           { key: 'born', label: 'Born', kind: 'date', scopeAliases: ['dob', 'birth'], get: row => (person(row)?.dateOfBirth ?? null) as SmartFieldValue },
           { key: 'mrn', label: mrnLabel ?? 'Record number', kind: 'identifier', scopeAliases: ['urn', 'record', 'number'], get: row => person(row)?.mrn ?? null },
-          { key: 'identifier', label: 'Identifier', kind: 'identifier', scopeAliases: ['ihi', 'nhi', 'nhs'], get: row => {
+          { key: 'identifier', label: 'Identifier', kind: 'identifier', scopeAliases: ['chi', 'ihi', 'nhi', 'nhs'], get: row => {
             const p = person(row);
-            return p ? [p.ihi, p.nhi, p.nhsNumber, p.temporaryNumber] : null;
+            return p ? [p.chi, p.ihi, p.nhi, p.nhsNumber, p.temporaryNumber] : null;
           } },
         ]
       : [];

@@ -13,4 +13,4 @@ export { VisuallyHidden } from './VisuallyHidden/VisuallyHidden';
 export type { VisuallyHiddenProps } from './VisuallyHidden/VisuallyHidden';
 export * from './format';
 export { ClinicalLocaleProvider, useClinicalLocale, makeClinicalLocale, DEFAULT_TIME_ZONES } from './locale';
-export type { ClinicalRegion, ClinicalLocale, ClinicalLocaleProviderProps } from './locale';
+export type { ClinicalRegion, ClinicalNation, ClinicalLocale, ClinicalLocaleProviderProps } from './locale';

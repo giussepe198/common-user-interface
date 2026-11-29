@@ -45,4 +45,4 @@ Picks the right identifier entry control for the region and identifier type: NHS
 
 ## Regional behaviour
 
-- GB: NHS Number. AU: IHI (default), URN, Medicare + IRN, DVA. NZ: NHI. The `type` prop can request any control regardless of region.
+- GB: NHS Number, or the CHI number in Scotland (`<ClinicalLocaleProvider region="GB" nation="SCT">`), G14 1.4. AU: IHI (default), URN, Medicare + IRN, DVA. NZ: NHI. The `type` prop can request any control regardless of region.

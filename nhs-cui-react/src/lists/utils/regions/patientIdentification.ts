@@ -1,10 +1,11 @@
-import type { ClinicalRegion } from '../../../core/locale';
-import { PATIENT_IDENTIFIER_LABELS, PATIENT_NAME_RULES, formatFamilyName, formatIhi, formatNhi, formatNhsNumber, nameSearchKey } from '../../../patient';
+import type { ClinicalNation, ClinicalRegion } from '../../../core/locale';
+import { PATIENT_IDENTIFIER_LABELS, PATIENT_NAME_RULES, formatChi, formatFamilyName, formatIhi, formatNhi, formatNhsNumber, nameSearchKey } from '../../../patient';
 import { formatPatientListName } from '../patientListName';
 
 /*
  * Patient identification in list cells per region.
  * GB: NHS CUI PAL-0450..0530 (name, "Born", "NHS No." 3-3-4).
+ * Scotland (GB, nation 'SCT'): the CHI number takes the place of the NHS Number (G14 1.4).
  * AU: ACSQHC NSQHS Action 6.05 (at least three approved identifiers), patient identification band spec 6.7
  *     (FAMILY upper case), G10 1.6 (IHI first if held, then URN; never an unlabelled number), AU-ID-01 (IHI status
  *     qualifier), AU-NM-01 (single name alone), AU-PI-03 (optional DD/MM/YYYY to match the wristband).
@@ -15,11 +16,12 @@ import { formatPatientListName } from '../patientListName';
  */
 
 /** Record identifiers a list can show. */
-export type ListPatientIdentifierType = 'nhs' | 'ihi' | 'mrn' | 'nhi';
+export type ListPatientIdentifierType = 'nhs' | 'chi' | 'ihi' | 'mrn' | 'nhi';
 
 /** Labels per identifier: the patient area's banner labels (AU URN is organisation-configurable, AU-ID-04). */
 export const LIST_IDENTIFIER_LABELS: Record<ListPatientIdentifierType, string> = {
   nhs: PATIENT_IDENTIFIER_LABELS.nhs,
+  chi: PATIENT_IDENTIFIER_LABELS.chi,
   ihi: PATIENT_IDENTIFIER_LABELS.ihi,
   mrn: PATIENT_IDENTIFIER_LABELS.mrn,
   nhi: PATIENT_IDENTIFIER_LABELS.nhi,
@@ -31,6 +33,11 @@ export const LIST_IDENTIFIER_ORDER: Record<ClinicalRegion, ListPatientIdentifier
   AU: ['ihi', 'mrn'],
   NZ: ['nhi'],
 };
+
+/** `LIST_IDENTIFIER_ORDER` for the region, or the CHI number when the GB nation is 'SCT' (G14 1.4). */
+export function listIdentifierOrder(region: ClinicalRegion = 'GB', nation?: ClinicalNation): ListPatientIdentifierType[] {
+  return region === 'GB' && nation === 'SCT' ? ['chi'] : LIST_IDENTIFIER_ORDER[region];
+}
 
 /** Family-name display per region, from the patient area's name rules: GB and AU upper case; NZ as recorded (G11 2.3). */
 export const LIST_FAMILY_NAME_CASE: Record<ClinicalRegion, 'upper' | 'as-recorded'> = {
@@ -53,6 +60,7 @@ const blank = (s: string | null | undefined) => s == null || s.trim() === '';
 export function listFormatIdentifier(type: ListPatientIdentifierType, value: string | null | undefined): string {
   if (blank(value)) return '';
   if (type === 'nhs') return formatNhsNumber(value) ?? (value as string).trim();
+  if (type === 'chi') return formatChi(value) ?? (value as string).trim();
   // IHI 4-4-4-4 and NHI unbroken upper case via the patient area; other shapes are shown as entered (never dropped).
   if (type === 'ihi') return formatIhi(value) ?? (value as string).trim();
   if (type === 'nhi') return formatNhi(value) ?? (value as string).trim().toUpperCase();

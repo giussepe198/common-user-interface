@@ -62,6 +62,7 @@ Compact, display-only patient banner for hand-held screens (240 x 320 up to belo
 ## Regional behaviour
 
 - `region` (or the provider) switches identifiers, name case, title default and gender labels exactly as for `PatientBanner`: GB NHS No.; AU IHI then URN, Medicare with IRN and DVA (G10 1.6); NZ NHI (G11 12.6).
+- Scotland (`<ClinicalLocaleProvider region="GB" nation="SCT">`): CHI No. in place of NHS No.; everything else as GB (G14 1.4).
 - AU: family name upper case, title hidden by default (AU-PI-02); single name shown alone (AU-NM-01); `dateFormat="dd/mm/yyyy"` (AU-PI-03 C).
 - NZ: family name as recorded with macrons (G11 2.3); te reo gender labels with `teReoLabels`; Z-range NHIs flagged unless `flagTestIdentifiers={false}`.
 - `unidentified` adds the "Unidentified patient" qualifier (AU-NM-02, G11 2.5).

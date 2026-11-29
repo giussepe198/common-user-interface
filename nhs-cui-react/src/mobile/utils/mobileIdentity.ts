@@ -3,15 +3,16 @@
  * similar names and wristband identity matching. Pure functions; region is passed explicitly (default GB).
  * Formatting and validation come from the patient area (G1 NID/NUM/PAB, G10 1 and 10, G11 1, 2 and 9, G12).
  */
-import type { ClinicalRegion } from '../../core/locale';
+import type { ClinicalNation, ClinicalRegion } from '../../core/locale';
 import { toDate, type DateLike } from '../../core/format';
 import {
   ALLERGY_STATUS_TEXT,
-  BANNER_IDENTIFIER_TYPES,
-  PRIMARY_IDENTIFIER_ORDER,
+  bannerIdentifierTypes,
+  primaryIdentifierOrder,
   PATIENT_UNKNOWN_TEXT,
   REGIONAL_SEX_GENDER,
   findSexGenderValue,
+  formatChi,
   formatIhi,
   formatMedicareNumber,
   formatNhi,
@@ -21,6 +22,7 @@ import {
   formatPatientName,
   ihiStatusQualifiers,
   isTestNhi,
+  isValidChi,
   isValidIhi,
   isValidNhi,
   isValidNhsNumber,
@@ -151,6 +153,10 @@ function formatOne(id: PatientIdentifier, region: ClinicalRegion): MobileIdentif
       value = formatNhsNumber(raw) ?? raw;
       if (raw && !isValidNhsNumber(raw)) q.push('check number');
       break;
+    case 'chi':
+      value = formatChi(raw) ?? raw;
+      if (raw && !isValidChi(raw)) q.push('check number');
+      break;
     case 'ihi':
       value = formatIhi(raw) ?? raw;
       q.push(...ihiStatusQualifiers(id.ihiNumberStatus, id.ihiRecordStatus));
@@ -180,15 +186,15 @@ function formatOne(id: PatientIdentifier, region: ClinicalRegion): MobileIdentif
 /**
  * Identifiers to show, in the region's banner order (PAB-0036, G10 1.6, G11 12.6). When no primary identifier is held,
  * the first primary type is shown as "Not Known" so the slot is never silently empty. `primaryOnly` keeps just the first
- * primary identifier held (condensed header).
+ * primary identifier held (condensed header). `nation: 'SCT'` makes the CHI number primary in GB (G14 1.4).
  */
 export function mobileIdentifierItems(
   identifiers: ReadonlyArray<PatientIdentifier> | undefined,
   region: ClinicalRegion = 'GB',
-  opts: { primaryOnly?: boolean } = {},
+  opts: { primaryOnly?: boolean; nation?: ClinicalNation } = {},
 ): MobileIdentifierItem[] {
   const held = (identifiers ?? []).filter(i => (i.value ?? '').trim());
-  const primary = PRIMARY_IDENTIFIER_ORDER[region];
+  const primary = primaryIdentifierOrder(region, opts.nation);
   if (opts.primaryOnly) {
     for (const t of primary) {
       const hit = held.find(i => i.type === t);
@@ -196,7 +202,7 @@ export function mobileIdentifierItems(
     }
     return [formatOne({ type: primary[0], value: '' }, region)];
   }
-  const order = BANNER_IDENTIFIER_TYPES[region];
+  const order = bannerIdentifierTypes(region, opts.nation);
   const shown = order.flatMap(t => held.filter(i => i.type === t));
   // Identifiers of other types the host supplied (for example an MRN in GB) follow the regional ones.
   for (const i of held) if (!shown.includes(i)) shown.push(i);

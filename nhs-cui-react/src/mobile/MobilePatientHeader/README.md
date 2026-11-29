@@ -30,6 +30,7 @@ Compact patient banner for phones (concepts A1, A3, B2, P3, P4), with full and c
 ## Regional behaviour
 
 - GB: "SMITH, John (Mr)", NHS No. 3-3-4, "Known allergies" / "No known allergies" / "Allergies not recorded" / "Allergies unavailable" (PAB-0064).
+- Scotland (provider `nation="SCT"`): as GB with CHI No. in place of NHS No. (G14 1.4).
 - AU: family name upper case, no title (AU-PI-02); IHI first then URN (G10 1.6); "Allergies: Nil known", "Allergies: Unknown", "Allergies: Not recorded" with the last two styled as warnings (AU-AL-01); optional DD/MM/YYYY (AU-PI-03); My Health Record state (G12 2).
 - NZ: name as recorded with macrons (G11 2.3), NHI unbroken and test or dormant NHIs flagged (G11 1.3, G12 4), "Allergies and adverse reactions" / "No known allergies or adverse reactions" (G11 9.2, wording [UNCERTAIN]).
 - Wording data: `ALLERGY_STATUS_TEXT`, `PATIENT_NAME_RULES` (patient area) and `MOBILE_ALLERGY_SHORT_LABEL`.

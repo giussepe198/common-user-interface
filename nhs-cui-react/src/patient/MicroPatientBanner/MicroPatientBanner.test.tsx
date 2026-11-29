@@ -2,6 +2,7 @@ import React from 'react';
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { MicroPatientBanner } from './MicroPatientBanner';
+import { ClinicalLocaleProvider } from '../../core';
 
 afterEach(cleanup);
 
@@ -55,5 +56,14 @@ describe('MicroPatientBanner', () => {
     expect(txt(container)).toContain('Ngāwai, Aroha');
     expect(txt(container)).toContain('NHI ACA31FM');
     expect(txt(container)).not.toContain('Test NHI');
+  });
+  it('Scotland: CHI No. in place of NHS No. (G14 1.4)', () => {
+    const { container } = render(
+      <ClinicalLocaleProvider region="GB" nation="SCT">
+        <MicroPatientBanner now={now} name={{ familyName: 'Macleod', givenName: 'Eilidh' }} identifiers={[{ type: 'chi', value: '0101011113' }]} />
+      </ClinicalLocaleProvider>,
+    );
+    expect(txt(container)).toContain('CHI No. 0101011113');
+    expect(txt(container)).not.toContain('NHS No.');
   });
 });

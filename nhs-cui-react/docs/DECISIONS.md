@@ -136,6 +136,16 @@ The NHS CUI guidance describes clinical content, not the application around it, 
 - **Person display** follows the CUI banner (FAMILY, Given) and keeps the preferred name and pronouns beside the legal name ("Known as Lan (she/her)"), with sex after the date of birth; a missing sex or date of birth says "Not Known".
 - **The person's own words.** Safety plans, care plan goals and formulations hold the person's words as given, and the safety plan has a print layout for the person's copy.
 
+## Scotland (G14)
+
+- **Scotland is GB with a nation**, `<ClinicalLocaleProvider region="GB" nation="SCT">`, not a fourth region: only patient identification differs, so every other GB rule applies untouched.
+- **CHI number.** Ten digits held as text, a real DDMMYY date, and a Modulus 11 or (from 1 August 2026) Modulus 10 check digit. Either check is accepted for any date. Some other systems still refuse Modulus 10 numbers.
+- **Nothing is derived from the CHI number.** No date of birth (century is ambiguous) and no sex (the ninth digit is not a reliable record).
+- **A 9-digit CHI** is reported as probably missing its leading 0; it is not padded.
+- **Label and grouping** have no source: "CHI No." in banners, "CHI number" in forms, ten unbroken digits. No test range exists, so no CHI is flagged as a test number.
+- **NHS number is not shown in Scotland by default.** A Scottish-born person's NHS number is a civil registration number and would be flagged as invalid; add `'nhs'` to `identifierTypes` for cross-border patients.
+- **Found but not built** (no GB equivalent exists either): Scottish ethnic group and sex code lists, PEWS (Scotland), maternity MEWS, IRIC device incident reporting. The worked examples have no Scotland switch.
+
 ## Not built yet
 
 - MicroPatientBanner does not yet show partial dates of birth, protection flags or My Health Record status.

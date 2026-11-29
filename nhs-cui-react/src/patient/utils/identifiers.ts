@@ -1,9 +1,11 @@
 /**
- * Validation and formatting for Australian and New Zealand healthcare identifiers (G10 section 1, G11 section 1).
+ * Validation and formatting for Australian, New Zealand and Scottish healthcare identifiers (G10 section 1, G11 section 1,
+ * G14 section 1). The NHS Number is in ./patient.
  * Validators are blocking only for check digits and fixed structure; nothing is ever silently corrected (AU-X-03).
  * Pure functions, no React.
  */
 import {
+  CHI_NUMBER_GROUPING,
   DVA_STATE_CODES,
   HEALTHCARE_IDENTIFIER_GROUPING,
   HPI_I_PREFIX,
@@ -201,6 +203,76 @@ export function dvaNumberWarning(value: string): string | null {
   if (!(v[0] in DVA_STATE_CODES)) return 'A DVA file number usually starts with a state letter: N, V, Q, S, W or T';
   if (!isValidDvaNumber(v)) return 'Check the DVA file number against the Veteran Card, for example NBUR9080';
   return null;
+}
+
+/* ------------------------------------------------------------------ */
+/* CHI number (Scotland)                                              */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Check logic follows the Open Health Technology Foundation's nhs-number-js (MIT, https://github.com/ohtf/nhs-number-js)
+ * and is tested against its conformance vectors: a real DDMMYY date, then either check digit.
+ */
+
+/** Modulus 11 check digit for nine digits (weights 10 to 2, as the NHS Number). 10 means no digit can match. */
+function chiMod11(first9: string): number {
+  let sum = 0;
+  for (let i = 0; i < 9; i++) sum += (first9.charCodeAt(i) - 48) * (10 - i);
+  return (11 - (sum % 11)) % 11;
+}
+
+/** Modulus 10 (Luhn) check digit for nine digits, accepted for CHI numbers from August 2026 (G14 1.2). */
+function chiMod10(first9: string): number {
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    const d = first9.charCodeAt(i) - 48;
+    const w = i % 2 === 0 ? d * 2 : d;
+    sum += w > 9 ? w - 9 : w;
+  }
+  return (10 - (sum % 10)) % 10;
+}
+
+/** True when six digits are a real date as DDMMYY. 29 February needs a year divisible by 4 (1900 is out of reach of YY). */
+function isChiDate(ddmmyy: string): boolean {
+  const day = Number(ddmmyy.slice(0, 2));
+  const month = Number(ddmmyy.slice(2, 4));
+  const yy = Number(ddmmyy.slice(4, 6));
+  if (month < 1 || month > 12 || day < 1) return false;
+  const days = [31, yy % 4 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  return day <= days;
+}
+
+/**
+ * Error message for a CHI number, or null when acceptable (G14 1.1, 1.2). Ten digits, the first six a real date as
+ * DDMMYY, and a Modulus 11 or Modulus 10 check digit. Spaces and hyphens are ignored; nothing is corrected.
+ */
+export function chiError(value: string, opts: { required?: boolean } = {}): string | null {
+  const d = compact(value);
+  if (!d) return opts.required ? 'Enter the CHI number' : null;
+  if (!/^\d+$/.test(d)) return 'A CHI number contains numbers only';
+  if (d.length === 9) return 'The CHI number must have 10 digits. A CHI number can start with 0: check that a leading 0 is not missing';
+  if (d.length !== 10) return 'The CHI number must have 10 digits';
+  if (!isChiDate(d)) return 'A CHI number starts with a date of birth as DDMMYY. Check the first 6 digits';
+  const check = Number(d[9]);
+  if (chiMod11(d.slice(0, 9)) !== check && chiMod10(d.slice(0, 9)) !== check) return 'This is not a valid CHI number. Check the digits and try again';
+  return null;
+}
+
+/** CHI number check: 10 digits, a real DDMMYY date, Modulus 11 or Modulus 10 check digit (G14 1.2). Spaces allowed. */
+export function isValidChi(value: string | null | undefined): boolean {
+  return compact(value).length === 10 && chiError(value ?? '') === null;
+}
+
+/** CHI number for display (G14 1.3). Null unless exactly 10 digits, so a partial or shortened number is shown as supplied. */
+export function formatChi(value: string | null | undefined, groups: ReadonlyArray<number> = CHI_NUMBER_GROUPING): string | null {
+  const d = compact(value);
+  if (!/^\d{10}$/.test(d)) return null;
+  return groupIdentifierDigits(d, groups);
+}
+
+/** Keeps digits only, at most 10, grouped as typed. */
+export function sanitiseChiInput(raw: string): SanitisedIdentifierDigits {
+  return sanitiseDigits(raw, 10, CHI_NUMBER_GROUPING);
 }
 
 /* ------------------------------------------------------------------ */
