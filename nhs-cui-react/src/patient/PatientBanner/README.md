@@ -107,6 +107,8 @@ Generic additions for hosts that must keep more in view with the identity (contr
 
 Set the region with `ClinicalLocaleProvider` or the `region` prop. GB behaviour is unchanged.
 
+Scotland (`<ClinicalLocaleProvider region="GB" nation="SCT">`): Zone 1 shows "CHI No." in place of "NHS No.", as "Not Known" when none is held; everything else is as GB (G14 1.4). Pass the number as `identifiers={[{ type: 'chi', value }]}`. An NHS Number is not shown unless you ask for it with `identifierTypes={['chi', 'nhs']}`, because a Scottish-born person's NHS number is not in the 3-3-4 Modulus 11 form and would be flagged.
+
 | | GB | AU | NZ |
 |---|---|---|---|
 | Identifiers in Zone 1 | NHS No. (PAB-0036) | IHI, then URN; Medicare with IRN and DVA as secondary (G10 1.6, AU-PI-01) | NHI (G11 12.6) |

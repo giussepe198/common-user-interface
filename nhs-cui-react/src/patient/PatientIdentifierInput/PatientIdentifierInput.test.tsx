@@ -18,6 +18,12 @@ describe('PatientIdentifierInput', () => {
       </ClinicalLocaleProvider>,
     );
     expect(screen.getByLabelText('NHI number')).toBeTruthy();
+    rerender(
+      <ClinicalLocaleProvider region="GB" nation="SCT">
+        <PatientIdentifierInput />
+      </ClinicalLocaleProvider>,
+    );
+    expect(screen.getByLabelText('CHI number')).toBeTruthy();
   });
   it('picks Medicare with IRN and DVA by type', () => {
     const { rerender } = render(<PatientIdentifierInput region="AU" type="medicare" />);

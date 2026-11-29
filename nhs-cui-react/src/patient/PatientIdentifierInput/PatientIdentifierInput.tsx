@@ -1,9 +1,10 @@
 import React from 'react';
 import { useClinicalLocale } from '../../core';
 import type { ClinicalRegion, DateLike } from '../../core';
-import { PATIENT_IDENTIFIER_FORM_LABELS, PRIMARY_IDENTIFIER_ORDER } from '../utils/regions/identifiers';
+import { PATIENT_IDENTIFIER_FORM_LABELS, primaryIdentifierOrder } from '../utils/regions/identifiers';
 import type { PatientIdentifierType } from '../utils/regions/identifiers';
 import { NhsNumberInput } from '../NhsNumberInput/NhsNumberInput';
+import { ChiInput } from '../ChiInput/ChiInput';
 import { IhiInput } from '../IhiInput/IhiInput';
 import { MedicareNumberInput } from '../MedicareNumberInput/MedicareNumberInput';
 import { DvaNumberInput } from '../DvaNumberInput/DvaNumberInput';
@@ -13,11 +14,11 @@ import { MRN_LABELS } from '../PatientIdentifierDisplay/PatientIdentifierDisplay
 import { IdentifierTextInput } from './IdentifierTextInput';
 
 export interface PatientIdentifierInputProps {
-  /** Identifier to enter. Default: the region's primary identifier (GB NHS Number, AU IHI, NZ NHI). */
+  /** Identifier to enter. Default: the region's primary identifier (GB NHS Number, or CHI number in Scotland; AU IHI; NZ NHI). */
   type?: PatientIdentifierType;
   /** Region. Default from `ClinicalLocaleProvider`. */
   region?: ClinicalRegion;
-  /** Label. Default per type ("NHS Number", "IHI", "URN", "Medicare card number", "DVA file number", "NHI number"). */
+  /** Label. Default per type ("NHS Number", "CHI number", "IHI", "URN", "Medicare card number", "DVA file number", "NHI number"). */
   label?: string;
   /** Hint; "" for none. Default per control. */
   hint?: string;
@@ -74,7 +75,7 @@ export interface PatientIdentifierInputProps {
 }
 
 /**
- * Picks the identifier control for the region and identifier type: NhsNumberInput, IhiInput, MedicareNumberInput,
+ * Picks the identifier control for the region and identifier type: NhsNumberInput, ChiInput, IhiInput, MedicareNumberInput,
  * DvaNumberInput, NhiInput, or a free-text local record number (URN/MRN) with an optional local pattern.
  */
 export function PatientIdentifierInput({
@@ -109,13 +110,15 @@ export function PatientIdentifierInput({
   id,
   className,
 }: PatientIdentifierInputProps) {
-  const { region } = useClinicalLocale(regionProp);
-  const type = typeProp ?? PRIMARY_IDENTIFIER_ORDER[region][0];
+  const { region, nation } = useClinicalLocale(regionProp);
+  const type = typeProp ?? primaryIdentifierOrder(region, nation)[0];
   const common = { id, className, disabled, required, error, onValidityChange, value, defaultValue };
   const withHint = hint === undefined ? {} : { hint };
   switch (type) {
     case 'nhs':
       return <NhsNumberInput {...common} {...withHint} label={label ?? PATIENT_IDENTIFIER_FORM_LABELS.nhs} onChange={onChange} />;
+    case 'chi':
+      return <ChiInput {...common} {...withHint} label={label ?? PATIENT_IDENTIFIER_FORM_LABELS.chi} onChange={onChange} />;
     case 'ihi':
       return <IhiInput {...common} {...withHint} label={label ?? PATIENT_IDENTIFIER_FORM_LABELS.ihi} onChange={onChange} />;
     case 'medicare':

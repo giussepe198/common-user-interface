@@ -100,11 +100,11 @@ export function MobilePatientHeader(props: MobilePatientHeaderProps) {
     onShowDetails,
     className,
   } = props;
-  const { region } = useClinicalLocale(props.region);
+  const { region, nation } = useClinicalLocale(props.region);
   const [open, setOpen] = useControllableState(props.detailsOpen, props.defaultDetailsOpen ?? false, props.onDetailsOpenChange);
   const condensed = variant === 'condensed';
   const name = mobilePatientName(patient, region);
-  const allIds = mobileIdentifierItems(patient.identifiers, region, { primaryOnly: condensed });
+  const allIds = mobileIdentifierItems(patient.identifiers, region, { primaryOnly: condensed, nation });
   const ids = requirePrimaryIdentifier ? allIds : allIds.filter(it => !it.unknown);
   const allergy = mobileAllergySummary(patient.allergies, region, allergyLabels);
   const renderItem = (it: PatientBannerItem) => {

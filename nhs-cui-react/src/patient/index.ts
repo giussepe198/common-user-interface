@@ -64,6 +64,10 @@ export { TelephoneNumberDisplay } from './TelephoneNumberDisplay/TelephoneNumber
 export type { TelephoneNumberDisplayProps } from './TelephoneNumberDisplay/TelephoneNumberDisplay';
 export { TelephoneNumberInput } from './TelephoneNumberInput/TelephoneNumberInput';
 export type { TelephoneNumberInputProps } from './TelephoneNumberInput/TelephoneNumberInput';
+export { ChiInput } from './ChiInput/ChiInput';
+export type { ChiInputProps } from './ChiInput/ChiInput';
+export { ChiDisplay } from './ChiDisplay/ChiDisplay';
+export type { ChiDisplayProps } from './ChiDisplay/ChiDisplay';
 export { IhiInput } from './IhiInput/IhiInput';
 export type { IhiInputProps } from './IhiInput/IhiInput';
 export { IhiDisplay, ihiStatusQualifiers } from './IhiDisplay/IhiDisplay';

@@ -6,6 +6,7 @@ const { PatientIdentifierDisplay } = window.ClinicalCUI;
 ReactDOM.createRoot(document.getElementById('root')).render(
   h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8, padding: 12, background: 'var(--surface)' } },
     h(PatientIdentifierDisplay, { type: 'nhs', value: '9990000018' }),
+    h(PatientIdentifierDisplay, { type: 'chi', value: '0101011113' }),
     h(PatientIdentifierDisplay, { type: 'ihi', value: '8003601234567894', ihiRecordStatus: 'Unverified' }),
     h(PatientIdentifierDisplay, { type: 'mrn', region: 'AU', value: '0042137' }),
     h(PatientIdentifierDisplay, { type: 'medicare', value: '2123456701', irn: '1' }),

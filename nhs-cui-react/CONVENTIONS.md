@@ -130,6 +130,7 @@ Reply with: components built (name + one line), utilities exported, test count, 
 
 The library serves three jurisdictions. Specifications: `docs/guidance-notes/G10-australia.md` (AU) and `docs/guidance-notes/G11-new-zealand.md` (NZ), on top of the NHS CUI notes G1-G9. Where AU or NZ rules differ from NHS CUI (marked [AU OVERRIDE] / [NHS DELTA] in the notes), the regional rule wins for that region; GB behaviour stays exactly as it is.
 
+- Scotland is not a region: it is GB with `nation="SCT"` on the provider (`useClinicalLocale().nation`, type `ClinicalNation`), specified in `docs/guidance-notes/G14-scotland.md`. Only patient identification differs (CHI number). Pure utilities that need it take `nation` as an explicit argument after `region`.
 - Core provides `ClinicalLocaleProvider`, `useClinicalLocale(regionOverride?)`, type `ClinicalRegion = 'GB' | 'AU' | 'NZ'`, `DEFAULT_TIME_ZONES`. Default region is GB.
 - Every component whose behaviour, labels, value sets or formats differ by region takes an optional `region?: ClinicalRegion` prop and otherwise reads the provider: `const { region, timeZone, teReoLabels } = useClinicalLocale(props.region);`.
 - Pure utilities take region as an explicit argument (no context in utils), defaulting to `'GB'`.

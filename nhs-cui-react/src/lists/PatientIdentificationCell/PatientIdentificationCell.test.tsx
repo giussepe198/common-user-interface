@@ -80,4 +80,18 @@ describe('PatientIdentificationCell', () => {
     rerender(<PatientIdentificationCell region="AU" patient={{ familyName: 'Nguyen', givenName: 'Lan' }} unknownText="Not Known" mrnLabel="Record number" identifierTypes={['mrn']} />);
     expect(lines()).toEqual(['NGUYEN, Lan', 'Born Not Known', 'Record number Not Known']);
   });
+  it('Scotland: CHI No. in place of NHS No., leading zero kept (G14 1.4)', () => {
+    const { container, rerender } = render(
+      <ClinicalLocaleProvider region="GB" nation="SCT">
+        <PatientIdentificationCell patient={{ familyName: 'Macleod', givenName: 'Eilidh', dateOfBirth: '2023-07-06', chi: '0607230002' }} />
+      </ClinicalLocaleProvider>,
+    );
+    expect(container.textContent).toContain('CHI No. 0607230002');
+    rerender(
+      <ClinicalLocaleProvider region="GB" nation="SCT">
+        <PatientIdentificationCell patient={{ familyName: 'Macleod', givenName: 'Eilidh' }} />
+      </ClinicalLocaleProvider>,
+    );
+    expect(container.textContent).toContain('CHI No. Unknown');
+  });
 });

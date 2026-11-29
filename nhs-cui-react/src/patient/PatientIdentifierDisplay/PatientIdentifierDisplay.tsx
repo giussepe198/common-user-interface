@@ -5,6 +5,7 @@ import { isValidDvaNumber, normaliseDvaNumber } from '../utils/identifiers';
 import { PATIENT_IDENTIFIER_DEFINITIONS, PATIENT_IDENTIFIER_LABELS } from '../utils/regions/identifiers';
 import type { IhiNumberStatus, IhiRecordStatus, PatientIdentifierType } from '../utils/regions/identifiers';
 import { NhsNumberDisplay } from '../NhsNumberDisplay/NhsNumberDisplay';
+import { ChiDisplay } from '../ChiDisplay/ChiDisplay';
 import { IhiDisplay } from '../IhiDisplay/IhiDisplay';
 import { MedicareNumberDisplay } from '../MedicareNumberDisplay/MedicareNumberDisplay';
 import { NhiDisplay } from '../NhiDisplay/NhiDisplay';
@@ -37,7 +38,7 @@ export interface PatientIdentifier {
 export const MRN_LABELS: Record<ClinicalRegion, string> = { GB: 'MRN', AU: 'URN', NZ: 'MRN' };
 
 export interface PatientIdentifierDisplayProps extends Partial<Omit<PatientIdentifier, 'type' | 'value'>> {
-  /** Identifier type; picks the display rules (NHS 3-3-4, IHI 4-4-4-4, Medicare 4-5-1 with IRN, DVA as on the card, NHI ungrouped). */
+  /** Identifier type; picks the display rules (NHS 3-3-4, CHI, IHI 4-4-4-4, Medicare 4-5-1 with IRN, DVA as on the card, NHI ungrouped). */
   type: PatientIdentifierType;
   /** The identifier. Missing shows `unknownText` after the label. */
   value: string | null | undefined;
@@ -98,6 +99,8 @@ export function PatientIdentifierDisplay({
   switch (type) {
     case 'nhs':
       return <NhsNumberDisplay {...common} value={value} flagInvalid={flagInvalid} />;
+    case 'chi':
+      return <ChiDisplay {...common} value={value} flagInvalid={flagInvalid} />;
     case 'ihi':
       return <IhiDisplay {...common} value={value} numberStatus={ihiNumberStatus} recordStatus={ihiRecordStatus} flagInvalid={flagInvalid} />;
     case 'medicare':

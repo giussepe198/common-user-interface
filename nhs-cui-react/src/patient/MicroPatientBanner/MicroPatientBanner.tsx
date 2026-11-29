@@ -18,7 +18,7 @@ import type { PatientBannerAddress, PatientBannerName, PatientRecordItem } from 
 import { PatientIdentifierDisplay } from '../PatientIdentifierDisplay/PatientIdentifierDisplay';
 import type { PatientIdentifier } from '../PatientIdentifierDisplay/PatientIdentifierDisplay';
 import { BANNER_GENDER_DEFINITIONS, PATIENT_NAME_RULES, UNIDENTIFIED_PATIENT_TEXT } from '../utils/regions/banner';
-import { BANNER_IDENTIFIER_TYPES, PRIMARY_IDENTIFIER_ORDER } from '../utils/regions/identifiers';
+import { bannerIdentifierTypes, primaryIdentifierOrder } from '../utils/regions/identifiers';
 import type { PatientIdentifierType } from '../utils/regions/identifiers';
 
 export interface MicroPatientBannerProps {
@@ -32,7 +32,7 @@ export interface MicroPatientBannerProps {
   dateFormat?: 'dd-Mmm-yyyy' | 'dd/mm/yyyy';
   /** Identifiers held (AU: IHI, URN, Medicare with IRN, DVA; NZ: NHI); shown in the region's order, primary always shown (G10 1.6, G11 12.6). */
   identifiers?: ReadonlyArray<PatientIdentifier>;
-  /** Identifier types shown, in order. Default: GB nhs; AU ihi, mrn, medicare, dva; NZ nhi. */
+  /** Identifier types shown, in order. Default: GB nhs (Scotland chi, G14 1.4); AU ihi, mrn, medicare, dva; NZ nhi. */
   identifierTypes?: ReadonlyArray<PatientIdentifierType>;
   /** NZ: flag Z-range test NHIs. Default true. */
   flagTestIdentifiers?: boolean;
@@ -113,14 +113,15 @@ export function MicroPatientBanner({
   now,
   className,
 }: MicroPatientBannerProps) {
-  const { region } = useClinicalLocale(regionProp);
+  const { region, nation } = useClinicalLocale(regionProp);
   const rules = PATIENT_NAME_RULES[region];
+  const primary = primaryIdentifierOrder(region, nation);
   const showTitle = showTitleProp ?? rules.showTitle;
   const fmtDate = (d: Date) => (dateFormat === 'dd/mm/yyyy' ? `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}` : formatShortDate(d));
   const held: PatientIdentifier[] = [...(identifiers ?? [])];
   if (nhsNumber != null && nhsNumber !== '' && !held.some((x) => x.type === 'nhs')) held.unshift({ type: 'nhs', value: nhsNumber });
-  const shownIds = (identifierTypes ?? BANNER_IDENTIFIER_TYPES[region]).flatMap((t) => held.filter((x) => x.type === t && (x.value ?? '').trim()));
-  if (!shownIds.some((x) => PRIMARY_IDENTIFIER_ORDER[region].includes(x.type))) shownIds.unshift({ type: PRIMARY_IDENTIFIER_ORDER[region][0], value: '' });
+  const shownIds = (identifierTypes ?? bannerIdentifierTypes(region, nation)).flatMap((t) => held.filter((x) => x.type === t && (x.value ?? '').trim()));
+  if (!shownIds.some((x) => primary.includes(x.type))) shownIds.unshift({ type: primary[0], value: '' });
   const id = useId('cui-micro-banner');
   const [expanded, setExpanded] = useControllableState<boolean>(zone2Expanded, defaultZone2Expanded, onZone2ExpandedChange);
   const dob = toDate(dateOfBirth ?? null);

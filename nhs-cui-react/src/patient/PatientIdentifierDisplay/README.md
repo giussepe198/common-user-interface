@@ -32,5 +32,6 @@ Labelled read-only identifier that applies the right label, grouping and checks 
 
 ## Regional behaviour
 
+- `type="chi"` shows an NHS Scotland CHI number with `ChiDisplay` (G14 section 1).
 - The `mrn` default label is "URN" in AU (NIMC, AU-ID-04) and "MRN" in GB and NZ [suggested]; everything else depends on the type, not the region.
 - AU Medicare valid to and NZ dormant NHI: G12 sections 1 and 4.

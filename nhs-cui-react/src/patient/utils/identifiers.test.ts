@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import {
+  chiError,
   dvaNumberWarning,
+  formatChi,
+  isValidChi,
+  sanitiseChiInput,
   formatHpiNumber,
   formatIhi,
   formatMedicareNumber,
@@ -181,6 +185,57 @@ describe('NZ HPI identifiers (G11 1.5, format only)', () => {
     expect(nzHpiFormat('GZZ999C')).toBeNull();
     expect(isValidNzHpiIdentifier('fzz999-c', 'facility')).toBe(true);
     expect(isValidNzHpiIdentifier('99ZZZZ', 'facility')).toBe(false);
+  });
+});
+
+describe('CHI number (G14 1.1-1.3)', () => {
+  // CHI cases from the nhs-number conformance vectors (MIT, https://github.com/ohtf/nhs-number-js/tree/main/tests/conformance).
+  it.each([
+    ['0101011113', true, 'real date, Modulus 11'],
+    ['0607230002', true, 'leading zero'],
+    ['0101201234', true, 'Modulus 10 only (Modulus 11 gives 0)'],
+    // Public Health Scotland phsmethods examples (G14 S1)
+    ['0211165794', true, 'PHS example'],
+    ['0402070763', true, 'PHS example'],
+    ['0101336489', true, 'PHS example'],
+    ['1904851231', true, 'PHS example'],
+    ['2902960018', true, 'PHS example, 29 February'],
+    ['0101010007', true, 'Modulus 10 only'],
+    ['0101010000', false, 'PHS example: invalid checksum'],
+    ['9999999999', false, 'PHS example: invalid date'],
+    ['0113011113', false, 'month 13: check digit is right, the date rejects it'],
+    ['0113201230', false, 'Modulus 10 digit matches but month 13'],
+    ['4000000632', false, 'a valid NHS Number in the England range is not a CHI number'],
+    ['9876543210', false, 'synthetic NHS Number'],
+    ['0000000000', false, 'day 00'],
+    ['1234567890', false, 'wrong check digit'],
+    ['', false, 'empty'],
+  ])('%s valid=%s (%s)', (chi, valid) => {
+    expect(isValidChi(chi)).toBe(valid);
+  });
+  it('29 February only in a leap year', () => {
+    expect(isValidChi('2902001231')).toBe(true);
+    expect(isValidChi('2902011237')).toBe(false);
+    expect(chiError('2902011237')).toMatch(/date of birth as DDMMYY/);
+  });
+  it('accepts spaces and hyphens, never letters', () => {
+    expect(isValidChi('010101 1113')).toBe(true);
+    expect(isValidChi('010-101-1113')).toBe(true);
+    expect(chiError('010101111X')).toBe('A CHI number contains numbers only');
+  });
+  it('messages: a lost leading zero is reported, not padded', () => {
+    expect(chiError('', { required: true })).toBe('Enter the CHI number');
+    expect(chiError('')).toBeNull();
+    expect(chiError('607230002')).toMatch(/leading 0/);
+    expect(isValidChi('607230002')).toBe(false);
+    expect(chiError('01010111')).toBe('The CHI number must have 10 digits');
+    expect(chiError('0101011114')).toMatch(/not a valid CHI number/);
+  });
+  it('formats only a complete number', () => {
+    expect(formatChi('0101011113')).toBe('0101011113');
+    expect(formatChi('010101 1113')).toBe('0101011113');
+    expect(formatChi('607230002')).toBeNull();
+    expect(sanitiseChiInput('CHI 0101011113 99')).toMatchObject({ digits: '0101011113', hadLetters: true, overflow: true });
   });
 });
 

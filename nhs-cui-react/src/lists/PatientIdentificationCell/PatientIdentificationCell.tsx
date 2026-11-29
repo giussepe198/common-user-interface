@@ -1,10 +1,10 @@
 import React from 'react';
-import { cx, formatShortDate, pad2, toDate, useClinicalLocale, type ClinicalRegion, type DateLike } from '../../core';
+import { cx, formatShortDate, pad2, toDate, useClinicalLocale, type ClinicalNation, type ClinicalRegion, type DateLike } from '../../core';
 import { ListWarningSymbol } from '../shared/ListWarningSymbol';
 import type { PatientListNameMatch } from '../utils/patientListName';
 import {
   LIST_IDENTIFIER_LABELS,
-  LIST_IDENTIFIER_ORDER,
+  listIdentifierOrder,
   listFormatIdentifier,
   listRegionalPatientName,
   type ListPatientIdentifierType,
@@ -23,6 +23,8 @@ export interface PatientListPatient {
   dateOfBirth?: DateLike | null;
   /** GB NHS number (PAL-0450). */
   nhsNumber?: string | null;
+  /** Scotland CHI number, held as text so a leading 0 is kept (G14 1.1). */
+  chi?: string | null;
   /** AU Individual Healthcare Identifier (G10 1.1). */
   ihi?: string | null;
   /** AU IHI statuses: anything other than Active and Verified is shown in words next to the number (AU-ID-01). */
@@ -89,9 +91,9 @@ export interface PatientIdentificationCellProps {
 const blank = (s: string | null | undefined) => s == null || s.trim() === '';
 
 /** Identifiers for a patient in a region, in display order. */
-export function listPatientIdentifiers(p: PatientListPatient, region: ClinicalRegion, types?: ReadonlyArray<ListPatientIdentifierType>): Array<{ type: ListPatientIdentifierType; text: string }> {
-  const raw: Record<ListPatientIdentifierType, string | null | undefined> = { nhs: p.nhsNumber, ihi: p.ihi, mrn: p.mrn, nhi: p.nhi };
-  const order = types && types.length ? types : LIST_IDENTIFIER_ORDER[region];
+export function listPatientIdentifiers(p: PatientListPatient, region: ClinicalRegion, types?: ReadonlyArray<ListPatientIdentifierType> | null, nation?: ClinicalNation): Array<{ type: ListPatientIdentifierType; text: string }> {
+  const raw: Record<ListPatientIdentifierType, string | null | undefined> = { nhs: p.nhsNumber, chi: p.chi, ihi: p.ihi, mrn: p.mrn, nhi: p.nhi };
+  const order = types && types.length ? types : listIdentifierOrder(region, nation);
   const held = order.filter(t => !blank(raw[t])).map(t => ({ type: t, text: listFormatIdentifier(t, raw[t]) }));
   return held.length ? held : [{ type: order[0], text: '' }];
 }
@@ -102,7 +104,7 @@ export function listPatientIdentifiers(p: PatientListPatient, region: ClinicalRe
  * locations, and the identical or similar name warning with the first differentiator underlined (PAL-0540..0570).
  */
 export function PatientIdentificationCell({ patient: p, region: regionProp, match, dateOfBirthFormat = 'cui', mrnLabel, afterName, afterBirth, nameHref, nameText, dateOfBirthText, unknownText = 'Unknown', identifierTypes, className }: PatientIdentificationCellProps) {
-  const { region } = useClinicalLocale(regionProp);
+  const { region, nation } = useClinicalLocale(regionProp);
   if (!p) return <span className={cx('cui-patient-list__unoccupied', className)}>UNOCCUPIED</span>;
   const diff = match?.differentiator;
   const famUnknown = blank(p.familyName);
@@ -130,7 +132,7 @@ export function PatientIdentificationCell({ patient: p, region: regionProp, matc
         ? `${pad2(dob.getDate())}/${pad2(dob.getMonth() + 1)}/${dob.getFullYear()}`
         : formatShortDate(dob)
       : '';
-  const ids = listPatientIdentifiers(p, region, identifierTypes);
+  const ids = listPatientIdentifiers(p, region, identifierTypes, nation);
   const anyId = ids.some(i => i.text);
   const labelFor = (t: ListPatientIdentifierType) => (t === 'mrn' && mrnLabel ? mrnLabel : LIST_IDENTIFIER_LABELS[t]);
   const ihiQualifier = (() => {
