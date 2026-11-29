@@ -15,7 +15,7 @@
 <div class="cui-root" style="padding:16px 24px;max-width:1248px">
 <p style="margin:0 0 4px;font-size:12px"><a href="../index.html" style="color:var(--accent)">Clinical CUI</a> · Mental health</p>
 <h1 style="margin:0 0 4px;font-size:20px">MhPatientBanner</h1>
-<p style="margin:0 0 16px;font-size:14px;color:var(--ink-muted)">Patient banner with preferred name and pronouns: one dark band with legal status and the alert count; the phone header on a narrow banner · Guidelines: <code>src/mental-health/MhPatientBanner/README.md</code></p>
+<p style="margin:0 0 16px;font-size:14px;color:var(--ink-muted)">Patient banner with preferred name and pronouns: one dark band with legal status and the alert count; the phone header on a narrow banner, full and compact · Guidelines: <code>src/mental-health/MhPatientBanner/README.md</code></p>
 </div>
 <div style="padding:0 24px 24px">
 <div id="root" class="cui-root"></div>
@@ -54,7 +54,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         consent: { state: 'allowed', text: 'Share with GP' },
         emergencyAccess: { endsAt: '2026-10-28T04:32:00Z', now: '2026-10-28T03:34:00Z', reason: 'Crisis presentation', onEnd: function () {} }
       }),
-      h('div', { style: { maxWidth: 375 } }, h(MhPatientBanner, lan))
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' } },
+        h('div', { style: { width: 375, maxWidth: '100%' } }, h(MhPatientBanner, lan)),
+        h('div', { style: { width: 375, maxWidth: '100%' } }, h(MhPatientBanner, Object.assign({}, lan, { compact: true }))))
     )
   )
 );
