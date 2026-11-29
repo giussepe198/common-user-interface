@@ -1,6 +1,6 @@
 # Release notes
 
-## 2026-11-30: Scotland (CHI number)
+## 0.2.0 (2026-11-30): Scotland (CHI number)
 
 NHS Scotland is now supported as a nation within the GB region. Set it once on the provider:
 
